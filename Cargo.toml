@@ -12,7 +12,16 @@ eframe = { version = "0.38.0", default-features = false, features = [
     "glow",
     "system_fonts",
 ] }
-image = "0.25.10"
+# Hanya format yang dipakai untuk pratinjau, supaya .exe tetap kecil.
+image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 rfd = "0.18.0"
 serde_json = "1.0.157"
 ureq = "3.6.0"
+
+# Mengutamakan ukuran file kecil; build rilis jadi lebih lama.
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+opt-level = "z"
+panic = "abort"
