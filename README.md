@@ -2,7 +2,7 @@
 
 Aplikasi desktop untuk mengunduh gambar, GIF, atau video dari satu pin Pinterest publik, dan memperbesar gambar 4x dengan AI. Ditulis dengan Rust dan [egui](https://github.com/emilk/egui).
 
-<img src="docs/screenshot.png" alt="Tampilan aplikasi: kolom link, judul pin, tombol Unduh, dan pratinjau gambar" width="420">
+<img src="docs/screenshot.png" alt="Tampilan aplikasi: kolom link, tombol Unduh, pilihan model Upscale 4x, dan pratinjau gambar" width="420">
 
 ## Cara pakai
 
