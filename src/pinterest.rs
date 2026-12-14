@@ -34,6 +34,8 @@ pub struct Pin {
     pub kind: Kind,
     pub media_url: String,
     pub preview_url: Option<String>,
+    /// Ukuran asli gambar, jika diketahui.
+    pub size: Option<(u32, u32)>,
     /// Jumlah media di dalam pin. Versi ini hanya mengunduh satu.
     pub media_count: usize,
 }
@@ -201,11 +203,15 @@ fn parse_pin(id: &str, data: &Value) -> Result<Pin, String> {
         .collect();
     let mut has_video = data["videos"]["video_list"].is_object();
     let mut story_images = Vec::new();
+    let mut story_size = None;
     for block in &blocks {
         if block["video"]["video_list"].is_object() {
             has_video = true;
             videos.extend(best_mp4(&block["video"]["video_list"]));
         } else if let Some(url) = cdn_url(&block["image"]["images"]["originals"]["url"]) {
+            if story_images.is_empty() {
+                story_size = image_size(&block["image"]["images"]["originals"]);
+            }
             story_images.push(url);
         }
     }
@@ -213,6 +219,12 @@ fn parse_pin(id: &str, data: &Value) -> Result<Pin, String> {
 
     let carousel_len = items(&data["carousel_data"]["carousel_slots"]).count();
     let media_count = (videos.len() + story_images.len()).max(carousel_len).max(1);
+
+    let size = if story_images.is_empty() {
+        image_size(&images["orig"])
+    } else {
+        story_size
+    };
 
     let (kind, media_url) = if let Some(url) = videos.into_iter().next() {
         (Kind::Video, url)
@@ -238,8 +250,15 @@ fn parse_pin(id: &str, data: &Value) -> Result<Pin, String> {
         kind,
         media_url,
         preview_url,
+        size,
         media_count,
     })
+}
+
+fn image_size(image: &Value) -> Option<(u32, u32)> {
+    let width = u32::try_from(image["width"].as_u64()?).ok()?;
+    let height = u32::try_from(image["height"].as_u64()?).ok()?;
+    Some((width, height))
 }
 
 pub fn fetch_bytes(agent: &Agent, url: &str) -> Result<Vec<u8>, String> {
@@ -257,7 +276,7 @@ pub fn download(
     agent: &Agent,
     url: &str,
     destination: &Path,
-    mut on_progress: impl FnMut(u64, Option<u64>),
+    mut on_progress: impl FnMut(u64, Option<u64>) -> bool,
 ) -> Result<(), String> {
     let mut part = destination.as_os_str().to_owned();
     part.push(".part");
@@ -279,7 +298,9 @@ pub fn download(
             }
             file.write_all(&buffer[..n]).map_err(file_error)?;
             done += n as u64;
-            on_progress(done, total);
+            if !on_progress(done, total) {
+                return Err(crate::upscale::CANCELLED.into());
+            }
         }
         if total.is_some_and(|t| t != done) {
             return Err("Unduhan tidak lengkap, coba lagi.".into());
@@ -367,7 +388,7 @@ mod tests {
             let pin = fetch_pin(&agent, &link).unwrap();
             assert_eq!(pin.kind, kind, "{id}");
             let path = std::env::temp_dir().join(pin.file_name());
-            download(&agent, &pin.media_url, &path, |_, _| {}).unwrap();
+            download(&agent, &pin.media_url, &path, |_, _| true).unwrap();
             let size = fs::metadata(&path).unwrap().len();
             println!("{id}: {} {size} byte, {}", pin.kind.label(), pin.media_url);
             assert!(size > 1024);

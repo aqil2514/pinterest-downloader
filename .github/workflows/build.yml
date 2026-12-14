@@ -18,8 +18,14 @@ jobs:
       # Tes yang butuh internet (#[ignore]) tidak dijalankan di sini.
       - run: cargo test --release --locked
       - run: cargo build --release --locked
+      - name: Susun paket
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item target/release/pinterest-downloader.exe, THIRD_PARTY_LICENSES.md dist
+          ./scripts/fetch-upscaler.ps1 -Destination dist
       - uses: actions/upload-artifact@v7
         with:
           name: pinterest-downloader-windows
-          path: target/release/pinterest-downloader.exe
+          path: dist
           if-no-files-found: error
