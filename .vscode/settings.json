@@ -1,0 +1,36 @@
+{
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer",
+    "editor.formatOnSave": true,
+    "editor.tabSize": 4
+  },
+  "[toml]": {
+    "editor.defaultFormatter": "tamasfe.even-better-toml",
+    "editor.formatOnSave": true
+  },
+
+  // Jalankan clippy (bukan hanya cargo check) setiap kali file disimpan
+  "rust-analyzer.check.command": "clippy",
+
+  // Petunjuk tipe data dan nama parameter di dalam editor
+  "rust-analyzer.inlayHints.typeHints.enable": true,
+  "rust-analyzer.inlayHints.parameterHints.enable": true,
+  "rust-analyzer.inlayHints.chainingHints.enable": true,
+
+  // Tombol Run dan Debug di atas fn main dan test
+  "rust-analyzer.lens.enable": true,
+
+  // Matikan saran otomatis Copilot supaya belajar dengan menulis sendiri
+  "github.copilot.enable": {
+    "*": false
+  },
+  "github.copilot.editor.enableAutoCompletions": false,
+  "editor.inlineSuggest.enabled": false,
+
+  "files.watcherExclude": {
+    "**/target/**": true
+  },
+  "search.exclude": {
+    "**/target": true
+  }
+}
