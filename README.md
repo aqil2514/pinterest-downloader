@@ -2,6 +2,8 @@
 
 Aplikasi desktop untuk mengunduh gambar, GIF, atau video dari satu pin Pinterest publik. Ditulis dengan Rust dan [egui](https://github.com/emilk/egui).
 
+<img src="docs/screenshot.png" alt="Tampilan aplikasi: kolom link, judul pin, tombol Unduh, dan pratinjau gambar" width="420">
+
 ## Cara pakai
 
 1. Tempel link pin (`https://www.pinterest.com/pin/...` atau `https://pin.it/...`).
